@@ -1,0 +1,6 @@
+const {test}=require('node:test'), assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm');
+let ctx={window:{}};vm.runInNewContext(fs.readFileSync('assets/data.js','utf8'),ctx);const d=ctx.window.KTV_DATA;
+test('channel ids unique; all official destinations HTTPS',()=>{assert.equal(new Set(d.channels.map(x=>x.id)).size,d.channels.length);for(const x of d.channels){assert.ok(x.url.startsWith('https://'));assert.ok(d.regions[x.region]);assert.ok(['free','mixed','subscription'].includes(x.access))}});
+test('required regions and Astro subscription policy',()=>{for(const r of ['MY','HK','CN','SG','TW','KR','JP','INT'])assert.ok(d.channels.some(x=>x.region===r));assert.ok(d.channels.filter(x=>x.provider==='Astro').every(x=>x.access==='subscription'))});
+test('all embedded IDs and official film metadata valid',()=>{for(const x of [...d.channels,...d.films].filter(x=>x.video))assert.match(x.video,/^[\w-]{11}$/);assert.ok(d.films.every(x=>x.provider==='Blender Studio'))});
+test('PWA shell and icons exist',()=>{let m=JSON.parse(fs.readFileSync('manifest.webmanifest'));for(const x of m.icons)assert.ok(fs.existsSync(x.src));for(const x of ['index.html','assets/app.js','assets/data.js','assets/style.css','sw.js'])assert.ok(fs.existsSync(x))});
