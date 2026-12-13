@@ -8,5 +8,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check assets/app.js && node --check assets/data.js && node --check sw.js
-      - run: node --test tests/data.test.cjs
+      - run: node --check assets/catalog-v3.js && node --check assets/open-media.js && node --check assets/app.js && node --check assets/data.js && node --check sw.js
+      - run: node --test tests/*.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_*.py'

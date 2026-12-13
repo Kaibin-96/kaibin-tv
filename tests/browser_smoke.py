@@ -11,7 +11,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 show={'id':999,'name':'Fixture Drama','type':'Scripted','genres':['Drama'],'premiered':'2026-01-01','network':{'name':'Fixture Network','country':{'code':'MY'}},'rating':{'average':8},'summary':'<p>Test fixture only.</p>','url':'https://www.tvmaze.com/'}
 episode={'show':show,'name':'Fixture Episode','season':1,'number':1,'airstamp':'2026-01-01T12:00:00Z'}
 with sync_playwright() as p:
-    browser=p.chromium.launch(args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':1440,'height':900},service_workers='block')
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     def route(r):
@@ -37,9 +37,9 @@ with sync_playwright() as p:
     page.locator('#closeModal').click()
     page.locator('a[href="#movies"]').first.click()
     page.get_by_role('button',name='CHARGE',exact=True).click()
-    page.get_by_role('button',name='♡ 收藏',exact=True).click()
+    page.locator('#modal [data-action="favorite"]').click()
     page.get_by_role('button',name='▶ 播放',exact=True).click()
-    assert 'youtube-nocookie.com/embed/UXqq0ZvbOnk' in page.locator('iframe').get_attribute('src')
+    assert 'youtube-nocookie.com/embed/UXqq0ZvbOnk' in page.locator('iframe').get_attribute('src',timeout=15000)
     page.locator('#closeModal').click()
     page.locator('a[href="#library"]').first.click()
     assert page.get_by_text('CHARGE',exact=True).count()>=2

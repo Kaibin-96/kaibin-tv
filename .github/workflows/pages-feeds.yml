@@ -1,0 +1,56 @@
+name: Kaibin TV automatic catalog and Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: kaibin-tv-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: ${{ vars.KTV_AUTO_FEEDS != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore last successful catalog
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: ktv-catalog-v31-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ktv-catalog-v31-
+      - name: Refresh official uploads
+        run: python scripts/update_official.py
+      - name: Refresh recent film metadata
+        run: node scripts/update_movies.cjs
+      - name: Save catalog for the next scheduled run
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: ktv-catalog-v31-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/configure-pages@v5
+      - run: |
+          mkdir -p _site
+          cp index.html sw.js manifest.webmanifest .nojekyll _site/
+          cp -r assets data _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

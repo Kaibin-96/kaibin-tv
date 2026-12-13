@@ -1,109 +1,47 @@
-# Kaibin TV
+# Kaibin TV — v3.1 Automatic Catalog Edition
 
-**Discover. Watch officially. Stay up to date.**
-
-A responsive, Malaysia-first entertainment discovery and official live television directory, built as a static Progressive Web App. Kaibin TV brings TV schedules, movie discovery, publicly published films and broadcaster destinations together in a Netflix-inspired, bilingual interface. This is an independent personal software engineering project with AI-assisted development; it is not affiliated with any broadcaster or streaming service.
-
-![Version](https://img.shields.io/badge/version-1.0.0-e52543) ![Platform](https://img.shields.io/badge/platform-Web%20%7C%20PWA-34343f) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-34343f)
-
-## Try it
-
-After the repository is published and Pages is enabled, the intended URL is `https://kaibin-96.github.io/kaibin-tv/`. This is a proposed URL, not a claim that it is deployed. See [deployment guide](docs/DEPLOY_ZH.md).
-
-## What is included
-
-| Area | Implementation |
-| --- | --- |
-| Interface | Responsive dark/light theme, Chinese/English navigation, featured hero, poster rows, title detail dialogs |
-| TV catalog | TVmaze public API, daily web and selected country schedules, title search and episode metadata |
-| Movies | Optional user-provided TMDB API credential; new releases, weekly trending movies and series, multilingual search and watch-provider lookup |
-| Live TV | 61 curated official channel or package destinations across eight region groups; region, genre and access filters |
-| Embedded playback | Three full Blender Studio shorts and the identified official CNA YouTube livestream, subject to publisher embedding/availability |
-| Sports | Official RTM, Astro, sooka, CCTV and other broadcaster destinations; subscriptions and geography apply |
-| Personal library | Favorites, recently opened titles, local recommendations, profile nickname, backup export/import |
-| Programme guide | TVmaze episodes by date and country with Malaysia-time display, plus official broadcaster guide links |
-| PWA | Installable manifest and offline app shell; remote videos and data require network |
-| Engineering | Static hosting, unit checks, browser smoke test script, documentation and GitHub Actions |
+A bilingual, Netflix-inspired web application for entertainment discovery, open films, official publisher uploads and television destinations. Designed for GitHub Pages without a paid application server. This is an independent, AI-assisted portfolio project, not an affiliated broadcaster or a repository of commercial video files.
 
 ## Quick start
 
-No Node dependencies or build step are required. Open a terminal in the repository root and run:
+Use an existing GitHub Pages repository, or serve the extracted directory locally with `python -m http.server 8000`. Open `http://localhost:8000` in a browser. Internet access is necessary for catalogs and streaming. The header displays **3.1**. The movie page has a curated film shelf even if all APIs fail, and no longer requires a TMDB key for discovery.
 
-```sh
-python -m http.server 8000
-```
+## Capabilities
 
-Open `http://localhost:8000`. Opening index.html directly can work for some features but the local HTTP server is recommended for browser API and service-worker behavior.
-
-### Optional movie catalog
-
-1. Apply for a personal TMDB API credential in your TMDB account. See [official API docs](https://developer.themoviedb.org/docs/getting-started).
-2. Open the K avatar in Kaibin TV and enter your own API key (v3) or read-access token; select your viewing region.
-3. Save. Kaibin TV requests metadata directly from TMDB. The credential is held in browser session storage, not committed to this repository. Client-side storage is not a secret vault; use a server-side credential proxy if a shared catalog is needed in a future deployment. Do not enter an account password or an Astro login here.
-
-TVmaze schedules and official links do not need a key. Current commercial movies are metadata-only: Kaibin TV does not provide unauthorized full movies. The public static site does not provide a shared TMDB credential or proxy.
+- 14 inherited Blender open-film entries, six additional curated publisher movie entries, four official episode entries (two inherited), including a two-episode selector for Hidden Love. Actual playback is subject to publisher permissions and location. Open-film entries with missing metadata can fail; use the source link.
+- Keyless Wikidata film release metadata (up to 45 recent results, not a popularity chart), bilingual entity lookup, Jikan anime metadata and TVmaze schedules. Optional personal TMDB token adds commercial title metadata and official trailers, not full films.
+- Six allowlisted publisher channel feeds: iQIYI Movie Theater, YOUKU English, YOUKU SUSPENSE, Mosfilm, Korean Film Archive and 8TV News. GitHub Actions refreshes public upload metadata hourly, once Pages uses the Actions publishing source. These uploads may be clips, news, trailers or full videos. They are never automatically identified as full films. Explicit members-only title markers are excluded but availability is ultimately enforced by YouTube.
+- Movie filters, integrated search, native media resume, next-episode button for known adjacent episodes, official iframe playback, bilingual UI, favorites and local history. Inherited HLS demo and native/direct-file fallback for specific open assets remain. Subtitle/audio controls depend on the media and official player; automatic YouTube episode advance is not implemented.
+- Official broadcaster directory for Malaysia, Hong Kong, China and more. Some entries support in-page video; most are official destinations. Astro GO requires the appropriate subscription.
+- PWA shell, versioned assets and network-first service worker; no cloud account, no synchronized playback history, no video hosting, no source extraction or paywall bypass.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  A[Browser / PWA] --> B[Hash router + UI]
-  B --> C[Catalog adapter]
-  C --> D[TVmaze public API]
-  C --> E[Optional TMDB API]
-  B --> F[Curated official directory]
-  F --> G[Provider website]
-  B --> H[Official YouTube embed]
-  B --> I[LocalStorage library]
-  I --> J[JSON backup]
-  A --> K[Service worker / app shell]
-```
-
-The browser calls metadata providers directly, never proxies commercial video, and never stores payment credentials. Providers handle authentication, playback, entitlements, advertising and geography. The TVmaze catalog is cached locally with a timestamp for fallback. The service worker caches only same-origin app assets; no streaming media is downloaded or cached by this project.
-
-## Directory structure
-
 ```text
-kaibin-tv/
-├── index.html
-├── assets/
-│   ├── app.js          # Router, metadata adapters, library, UI
-│   ├── data.js         # Official channel / provider directory
-│   ├── style.css       # Responsive visual system
-│   └── icon*           # Original Kaibin TV PWA icon
-├── manifest.webmanifest
-├── sw.js
-├── .github/workflows/ci.yml
-├── tests/
-│   ├── data.test.cjs
-│   └── browser_smoke.py
-├── docs/
-│   ├── DEPLOY_ZH.md
-│   ├── DATA_SOURCES.md
-│   ├── PRIVACY.md
-│   └── TEST_REPORT.md
-└── README.md
+Browser / GitHub Pages
+  |-- local curated catalog (open films + official YouTube IDs)
+  |-- keyless metadata adapters (Wikidata / Jikan / TVmaze)
+  |-- optional TMDB metadata adapter
+  |-- licensed Commons video adapter / native video / HLS demo
+  |-- official publisher iframe / external broadcaster links
+  |-- localStorage: favorites, history, resume and metadata cache
+  `-- data/official-uploads.json + data/recent-movies.json (scheduled build)
+         `-- GitHub Actions -> approved YouTube Atom feeds -> static Pages artifact
 ```
 
-## Testing
+## Deployment
+
+Switch Settings → Pages → Source to **GitHub Actions**, then run **Kaibin TV automatic catalog and Pages** once. The workflow is enabled by default unless `KTV_AUTO_FEEDS=false`. It is scheduled at minute 17 of each hour (UTC and Malaysia time). It fetches allowlisted publisher uploads and recent Wikidata film metadata, restores the last available snapshot via Actions cache, and publishes static JSON. Cache eviction and upstream failures may still leave empty snapshots. The browser refreshes catalogs every 30 minutes while visible and not playing a modal; it refreshes publisher uploads again on returning to the tab. New film metadata does not imply full playback rights. GitHub may delay scheduled runs or disable them after 60 days of inactivity in public repositories. See [upgrade guide](docs/UPGRADE_ZH.md). No new paid server is required.
+
+## Tests
 
 ```sh
-node --check assets/app.js
-node --check assets/data.js
-node --check sw.js
-node --test tests/data.test.cjs
+node --test tests/*.test.cjs
+python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Optional browser smoke test (synthetic fixtures, not real listings): `pip install playwright`, `python -m playwright install chromium`, `python tests/browser_smoke.py`. See [test report](docs/TEST_REPORT.md) for verified results and limitations.
+See [test report](docs/TEST_REPORT.md) for the verification boundary. The browser smoke test requires Python Playwright and Chromium, and has not passed in the restricted development environment. No live video availability guarantee is made.
 
-## Known limitations / roadmap
+## Source and rights policy
 
-- Content is not hosted by Kaibin TV. The project is not a replacement for an Astro subscription or commercial streaming accounts.
-- Most live-TV entries navigate to a broadcaster's official site or channel directory; not all offer a direct playable stream or operate continuously. Some entries are service/package groupings. No universal channel status monitor is claimed, because browser CORS and provider restrictions prevent reliable validation. The app displays metadata API connection status only.
-- TVmaze coverage varies across countries, notably some Asian markets. Optional TMDB improves discovery but does not supply video rights or guaranteed availability. API outages and rate limits can affect freshness. Catalog updates on open, refresh, and every 30 minutes in a visible tab.
-- Local history tracks user-initiated playback or outgoing official links, not actual remote playhead position. Recommendations use a simple local genre preference heuristic, not a machine-learning model. Account login and automatic cloud synchronization are not implemented; backups are manual.
-- Future: independently licensed streaming agreements, expanded regional metadata adapters, permissioned EPG feed, more detailed watch progress with authorized player SDKs, backend-based authentication and synced libraries, and browser regression CI.
-
-## Sources, legal and privacy
-
-See [data sources and attribution](docs/DATA_SOURCES.md) and [privacy](docs/PRIVACY.md). TVmaze data is licensed CC BY-SA 4.0. This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data in TMDB comes from JustWatch. Blender Studio films remain licensed by their creators, and YouTube playback uses the official player. Channel/provider names are used descriptively; no affiliation is implied. No commercial content is redistributed. Source-code license choice remains with the repository owner; third-party data and media retain their own terms.
+See [sources](docs/DATA_SOURCES.md). No copied commercial movies, unlicensed IPTV playlists, unauthorized TVBox resources, subscription bypasses or stream extraction. This project embeds approved publisher players, not direct extracted commercial stream URLs. Provider rights and regional restrictions apply. Wikimedia license metadata must be checked per file. All provider names and marks belong to their owners. Metadata images and video are not redistributed in this repository. Third-party API terms apply; TMDB is optional and keys must not be committed. Project source-code licensing remains the repository owner's decision.
